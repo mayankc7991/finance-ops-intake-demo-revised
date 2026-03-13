@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TurnifAI · Finance Operations Intelligence</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080808;--bg2:#0f0f0f;--bg3:#161616;--bg4:#1e1e1e;
+  --acc:#4f8ef7;--acc2:#7aaeff;--accs:rgba(79,142,247,0.12);
+  --grn:#22c97a;--grns:rgba(34,201,122,0.11);
+  --red:#f05252;--reds:rgba(240,82,82,0.1);
+  --amb:#f5c842;--ambs:rgba(245,200,66,0.11);
+  --pur:#a78bfa;--purs:rgba(167,139,250,0.11);
+  --t1:#efefef;--t2:#777;--t3:#3a3a3a;
+  --br:rgba(255,255,255,0.06);--br2:rgba(255,255,255,0.11);
+  --sb:220px;--font:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',monospace;
+}
+html,body{background:var(--bg);color:var(--t1);font-size:13px;font-family:var(--font);height:100vh;overflow:hidden;display:flex}
+#gate{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:9999}
+#gate.hidden{display:none}
+.gate-box{background:var(--bg2);border:1px solid var(--br2);border-radius:14px;padding:36px 40px;width:360px;text-align:center}
+.gate-logo{width:44px;height:44px;background:var(--acc);border-radius:11px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;color:#fff;margin:0 auto 16px}
+.gate-title{font-size:18px;font-weight:600;color:var(--t1);margin-bottom:4px}
+.gate-sub{font-size:12px;color:var(--t3);margin-bottom:24px}
+.gate-input{width:100%;background:var(--bg3);border:1px solid var(--br2);border-radius:8px;padding:11px 14px;color:var(--t1);font-size:13px;font-family:var(--font);outline:none;text-align:center;letter-spacing:.08em;margin-bottom:12px}
+.gate-input:focus{border-color:var(--acc)}
+.gate-btn{width:100%;background:var(--acc);color:#fff;border:none;border-radius:8px;padding:11px;font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font)}
+.gate-btn:hover{opacity:.88}
+.gate-err{font-size:11px;color:var(--red);margin-top:8px;min-height:16px}
+.gate-hint{font-size:10px;color:var(--t3);margin-top:16px}
+#app{display:none;width:100%;height:100vh}
+#app.visible{display:flex}
+.sb{width:var(--sb);min-width:var(--sb);background:var(--bg2);border-right:1px solid var(--br);display:flex;flex-direction:column;height:100vh;flex-shrink:0}
+.sb-logo{padding:18px 16px 14px;border-bottom:1px solid var(--br);display:flex;align-items:center;gap:10px}
+.lbox{width:28px;height:28px;background:var(--acc);border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#fff;flex-shrink:0}
+.lname{font-size:14px;font-weight:600;color:var(--t1)}
+.lsub{font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.08em;margin-top:1px}
+.sb-section{padding:14px 10px 6px}
+.sb-slbl{font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.1em;padding:0 8px;margin-bottom:6px;font-weight:500}
+.sb-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px;cursor:pointer;color:var(--t2);font-size:12px;transition:all .15s;margin-bottom:1px;border:none;background:none;font-family:var(--font);width:100%;text-align:left}
+.sb-item:hover{background:rgba(255,255,255,.04);color:var(--t1)}
+.sb-item.on{background:rgba(34,201,122,.08);color:var(--grn);font-weight:500}
+.sb-item svg{width:15px;height:15px;flex-shrink:0;opacity:.6}
+.sb-item.on svg{opacity:1}
+.sb-badge{margin-left:auto;font-size:9px;font-weight:700;padding:1px 6px;border-radius:8px;background:var(--acc);color:#fff}
+.sb-badge.a{background:var(--amb);color:#1a0800}
+.sb-footer{margin-top:auto;padding:14px 16px;border-top:1px solid var(--br)}
+.sb-user{display:flex;align-items:center;gap:9px}
+.ava{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--acc),#6b4fff);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;flex-shrink:0}
+.ava-name{font-size:12px;font-weight:500;color:var(--t1)}
+.ava-role{font-size:10px;color:var(--t3)}
+.live-dot-sb{width:6px;height:6px;border-radius:50%;background:var(--grn);animation:pu 2s infinite;margin-left:auto}
+@keyframes pu{0%,100%{opacity:1}50%{opacity:.3}}
+.main{flex:1;display:flex;flex-direction:column;height:100vh;overflow:hidden;min-width:0}
+.topbar{background:var(--bg2);border-bottom:1px solid var(--br);padding:0 22px;height:46px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.tb-right{display:flex;align-items:center;gap:10px}
+.live-pill{display:flex;align-items:center;gap:5px;background:var(--grns);border:1px solid rgba(34,201,122,.18);padding:3px 9px;border-radius:20px;font-size:10px;color:var(--grn);font-weight:500}
+.live-dot{width:5px;height:5px;border-radius:50%;background:var(--grn);animation:pu 2s infinite}
+.content{flex:1;overflow-y:auto;padding:18px 22px}
+.scr{display:none}.scr.on{display:block}
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.mc{background:var(--bg2);border:1px solid var(--br);border-radius:10px;padding:14px 15px;border-top:2px solid transparent}
+.mc.b{border-top-color:var(--acc)}.mc.g{border-top-color:var(--grn)}.mc.a{border-top-color:var(--amb)}.mc.r{border-top-color:var(--red)}
+.mlbl{font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px;font-weight:500}
+.mval{font-size:22px;font-weight:700;color:var(--t1);line-height:1;transition:color .4s}
+.msub{font-size:10px;color:var(--t2);margin-top:5px}
+.up{color:var(--grn)}.dn{color:var(--red)}
+.rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.rc{background:var(--bg3);border:1px solid var(--br);border-radius:10px;padding:13px;text-align:center}
+.rn{font-size:20px;font-weight:700;transition:color .4s}
+.rl{font-size:10px;color:var(--t3);margin-top:3px}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.cc{background:var(--bg2);border:1px solid var(--br);border-radius:10px;padding:14px}
+.ct{font-size:12px;font-weight:600;color:var(--t1);margin-bottom:2px}
+.cs{font-size:10px;color:var(--t3);margin-bottom:10px}
+.tcard{background:var(--bg2);border:1px solid var(--br);border-radius:10px;overflow:hidden;margin-bottom:12px}
+.thead2{padding:11px 16px;border-bottom:1px solid var(--br);display:flex;align-items:center;justify-content:space-between}
+table{width:100%;border-collapse:collapse}
+thead th{padding:8px 14px;text-align:left;font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.07em;border-bottom:1px solid var(--br);font-weight:500}
+tbody td{padding:9px 14px;border-bottom:1px solid var(--br);font-size:11px;color:var(--t2);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(255,255,255,.018)}
+.pl{display:inline-flex;align-items:center;padding:2px 7px;border-radius:20px;font-size:10px;font-weight:500}
+.pl.open{background:var(--accs);color:var(--acc2)}.pl.prog{background:var(--ambs);color:var(--amb)}
+.pl.res{background:var(--grns);color:var(--grn)}.pl.wait{background:rgba(255,255,255,.05);color:var(--t2)}
+.pl.hi{background:var(--reds);color:var(--red)}.pl.med{background:var(--ambs);color:var(--amb)}.pl.lo{background:var(--grns);color:var(--grn)}
+.ba-bar{display:flex;align-items:center;gap:12px;background:var(--bg2);border:1px solid var(--br);border-radius:10px;padding:11px 16px;margin-bottom:12px}
+.tog{width:42px;height:22px;background:var(--bg4);border-radius:11px;position:relative;cursor:pointer;border:1px solid var(--br2);transition:background .3s}
+.tog.on{background:var(--grn)}
+.tok{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .25s}
+.tog.on .tok{left:22px}
+.ba-before{color:var(--red);font-size:11px;font-weight:600}
+.ba-after{color:var(--grn);font-size:11px;font-weight:600}
+.inbox-layout{display:grid;grid-template-columns:320px 1fr;background:var(--bg2);border:1px solid var(--br);border-radius:10px;overflow:hidden;height:calc(100vh - 128px)}
+.inbox-left{border-right:1px solid var(--br);display:flex;flex-direction:column;overflow:hidden}
+.inbox-toolbar{padding:10px 12px;border-bottom:1px solid var(--br);display:flex;gap:7px}
+.sbox{flex:1;background:var(--bg3);border:1px solid var(--br);border-radius:7px;padding:6px 10px;color:var(--t1);font-size:11px;font-family:var(--font);outline:none}
+.sbox::placeholder{color:var(--t3)}
+.fbtn{background:var(--bg3);border:1px solid var(--br);border-radius:7px;padding:6px 10px;color:var(--t2);font-size:11px;cursor:pointer;font-family:var(--font)}
+.fbtn.active{background:var(--accs);color:var(--acc2);border-color:rgba(79,142,247,.3)}
+.inbox-list{flex:1;overflow-y:auto}
+.inbox-bulk{padding:9px 12px;border-bottom:1px solid var(--br);display:flex;align-items:center;gap:8px;background:var(--bg3)}
+.bulk-btn{background:var(--acc);color:#fff;border:none;border-radius:7px;padding:6px 12px;font-size:11px;font-weight:600;cursor:pointer;font-family:var(--font);white-space:nowrap}
+.bulk-btn:hover{opacity:.88}.bulk-btn:disabled{opacity:.4;cursor:not-allowed}
+.bprog{flex:1;height:3px;background:var(--bg4);border-radius:2px;overflow:hidden;display:none}
+.bprog.on{display:block}
+.bfill{height:100%;background:var(--grn);border-radius:2px;transition:width .5s;width:0%}
+.bstat{font-size:10px;color:var(--t2)}
+.ec{padding:12px 14px;border-bottom:1px solid var(--br);cursor:pointer;transition:background .1s;position:relative}
+.ec:hover{background:rgba(255,255,255,.025)}.ec.sel{background:rgba(34,201,122,.04);border-left:2px solid var(--grn)}
+.ec.unr .esubj{font-weight:600;color:var(--t1)}
+.udot{position:absolute;top:12px;right:12px;width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.etop{display:flex;justify-content:space-between;margin-bottom:3px}
+.esndr{font-size:12px;font-weight:500;color:var(--t1)}.etime{font-size:10px;color:var(--t3)}
+.esubj{font-size:11px;color:var(--t2);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:16px}
+.eprev{font-size:10px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.etags{display:flex;gap:3px;margin-top:6px;flex-wrap:wrap}
+.tg{font-size:9px;padding:1px 5px;border-radius:4px;font-weight:600;text-transform:uppercase}
+.tg.urgent{background:var(--reds);color:var(--red)}.tg.ap{background:var(--accs);color:var(--acc2)}
+.tg.ar{background:var(--ambs);color:var(--amb)}.tg.gl{background:var(--purs);color:var(--pur)}.tg.vendor{background:var(--grns);color:var(--grn)}
+.estate{position:absolute;bottom:10px;right:12px;font-size:8px;padding:1px 5px;border-radius:3px;font-weight:700;text-transform:uppercase}
+.estate.approved{background:var(--grns);color:var(--grn)}.estate.rejected{background:var(--reds);color:var(--red)}
+.estate.waiting{background:var(--ambs);color:var(--amb)}.estate.classified{background:var(--ambs);color:var(--amb)}
+.inbox-right{display:flex;flex-direction:column;overflow-y:auto}
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--t3);gap:10px;padding:40px}
+.detail-pad{padding:20px}
+.dsubj{font-size:14px;font-weight:600;color:var(--t1);margin-bottom:4px}
+.dmeta{font-size:10px;color:var(--t3);margin-bottom:16px}
+.slbl{font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px;font-weight:600}
+.ebody{font-size:11px;color:var(--t2);line-height:1.8;background:var(--bg3);border-radius:8px;padding:12px;margin-bottom:12px;white-space:pre-line;font-family:var(--mono);border:1px solid var(--br)}
+.aibox{background:var(--bg3);border:1px solid var(--br);border-radius:8px;padding:13px;margin-bottom:12px}
+.aih{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.ailbl{font-size:11px;font-weight:600;color:var(--grn)}
+.aistep{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--t2);padding:2px 0}
+.sdone{width:14px;height:14px;border-radius:50%;background:var(--grns);color:var(--grn);display:flex;align-items:center;justify-content:center;font-size:8px;flex-shrink:0}
+.cbar{height:3px;background:rgba(255,255,255,.06);border-radius:2px;margin-top:8px;overflow:hidden}
+.cfill{height:100%;border-radius:2px;transition:width .8s}
+.xgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.fb{background:var(--bg3);border:1px solid var(--br);border-radius:7px;padding:8px 10px}
+.flbl{font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+.fval{font-size:11px;color:var(--t1);font-weight:500}
+.rbdg{display:inline-flex;align-items:center;gap:5px;background:var(--purs);border:1px solid rgba(167,139,250,.2);padding:4px 10px;border-radius:6px;font-size:10px;color:var(--pur);font-weight:500;margin-bottom:12px}
+.draft-wrap{background:var(--bg3);border:1px solid var(--br);border-radius:8px;overflow:hidden;margin-bottom:12px}
+.draft-top{display:flex;align-items:center;justify-content:space-between;padding:7px 12px;border-bottom:1px solid var(--br);background:var(--bg4)}
+.edit-bdg{font-size:9px;background:var(--accs);color:var(--acc2);padding:2px 6px;border-radius:4px}
+textarea.dta{width:100%;background:transparent;border:none;outline:none;padding:11px;font-size:11px;color:var(--t2);line-height:1.75;font-family:var(--font);resize:vertical;min-height:90px}
+.mi-panel{background:var(--bg3);border:1px solid var(--amb);border-radius:8px;padding:13px;margin-bottom:12px;display:none}
+.mi-panel.on{display:block}
+.mi-title{font-size:11px;font-weight:600;color:var(--amb);margin-bottom:8px}
+textarea.mi-ta{width:100%;background:var(--bg4);border:1px solid var(--br);border-radius:6px;outline:none;padding:8px;font-size:11px;color:var(--t2);line-height:1.6;font-family:var(--font);resize:vertical;min-height:65px}
+.mi-acts{display:flex;gap:7px;margin-top:8px}
+.arow{display:flex;gap:7px;flex-wrap:wrap;margin-top:4px}
+.btn{padding:7px 13px;border-radius:7px;font-size:11px;font-weight:500;cursor:pointer;border:1px solid transparent;font-family:var(--font);transition:all .15s}
+.bapp{background:var(--grn);color:#030c06}.bapp:hover{opacity:.88}
+.binf{background:var(--ambs);color:var(--amb);border-color:rgba(245,200,66,.3)}
+.brej{background:var(--reds);color:var(--red);border-color:rgba(240,82,82,.2)}
+.bsend{background:var(--accs);color:var(--acc2);border-color:rgba(79,142,247,.3)}
+.bcancel{background:var(--bg4);color:var(--t2);border-color:var(--br)}
+.dvdr{height:1px;background:var(--br);margin:10px 0}
+.spn{width:11px;height:11px;border-radius:50%;border:2px solid rgba(79,142,247,.2);border-top-color:var(--acc2);animation:sp .8s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+.qfltrs{display:flex;gap:6px;margin-bottom:12px}
+.qf{padding:4px 12px;border-radius:20px;font-size:11px;cursor:pointer;border:1px solid var(--br);color:var(--t2);background:transparent;font-family:var(--font);transition:all .15s}
+.qf.on{background:var(--grns);color:var(--grn);border-color:rgba(34,201,122,.3)}
+.tid{font-family:var(--mono);font-size:10px;color:var(--acc2);cursor:pointer}
+.slab{width:52px;height:3px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden;display:inline-block;vertical-align:middle;margin-left:5px}
+.sfill{height:100%;border-radius:2px}
+.mava{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;color:#fff;flex-shrink:0}
+.achip{display:flex;align-items:center;gap:5px}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:800;display:none;align-items:center;justify-content:center}
+.modal-bg.on{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--br2);border-radius:12px;width:90%;max-width:560px;max-height:85vh;overflow-y:auto}
+.modal-head{padding:15px 20px;border-bottom:1px solid var(--br);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg2);z-index:5}
+.modal-title{font-size:13px;font-weight:600;color:var(--t1);font-family:var(--mono)}
+.modal-close{background:var(--bg4);border:1px solid var(--br);border-radius:6px;padding:4px 9px;color:var(--t2);font-size:11px;cursor:pointer;font-family:var(--font)}
+.modal-body{padding:18px 20px}
+.tinfo-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.tinfo-box{background:var(--bg3);border:1px solid var(--br);border-radius:7px;padding:9px 11px}
+.tinfo-lbl{font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px;font-weight:500}
+.tinfo-val{font-size:12px;color:var(--t1);font-weight:500}
+.status-sel{background:var(--bg3);border:1px solid var(--br2);border-radius:7px;padding:7px 10px;color:var(--t1);font-size:12px;font-family:var(--font);outline:none;width:100%;cursor:pointer}
+textarea.notes-ta{width:100%;background:var(--bg3);border:1px solid var(--br);border-radius:7px;outline:none;padding:9px;font-size:11px;color:var(--t2);line-height:1.6;font-family:var(--font);resize:vertical;min-height:55px;margin-top:6px}
+.tl-item{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--br)}
+.tl-item:last-child{border-bottom:none}
+.tl-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:3px}
+.tl-time{font-size:10px;color:var(--t3);min-width:36px;font-family:var(--mono)}
+.tl-text{font-size:11px;color:var(--t2)}
+.sec-head{font-size:12px;font-weight:600;color:var(--t1);margin-bottom:10px;padding-bottom:7px;border-bottom:1px solid var(--br)}
+.ana-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.ana-card{background:var(--bg2);border:1px solid var(--br);border-radius:10px;padding:14px}
+.ana-val{font-size:22px;font-weight:700;margin-bottom:3px}
+.ana-lbl{font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:5px;font-weight:500}
+.ana-sub{font-size:10px;color:var(--t2);line-height:1.5}
+.abar-row{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.abar-lbl{font-size:10px;color:var(--t2);width:88px;flex-shrink:0}
+.abar-track{flex:1;height:4px;background:var(--bg4);border-radius:3px;overflow:hidden}
+.abar-fill{height:100%;border-radius:3px}
+.abar-val{font-size:10px;color:var(--t1);font-weight:500;min-width:28px;text-align:right}
+.cleg{display:flex;gap:10px;margin-bottom:8px}
+.cli{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--t2)}
+.cld{width:7px;height:7px;border-radius:2px}
+.formula-box{background:var(--bg3);border-radius:7px;padding:10px;margin-top:8px;font-size:11px;color:var(--grn);font-weight:500;font-family:var(--mono);line-height:1.7}
+.toast{position:fixed;bottom:16px;right:16px;background:var(--bg2);border:1px solid var(--br2);border-radius:10px;padding:11px 15px;display:flex;align-items:center;gap:9px;font-size:12px;color:var(--t1);z-index:999;transform:translateY(50px);opacity:0;transition:all .3s;max-width:300px;box-shadow:0 8px 32px rgba(0,0,0,.6)}
+.toast.on{transform:translateY(0);opacity:1}
+</style>
+</head>
+<body>
+<div id="gate">
+  <div class="gate-box">
+    <div class="gate-logo">T</div>
+    <div class="gate-title">TurnifAI FinOps</div>
+    <div class="gate-sub">Finance Operations Intelligence Platform</div>
+    <input class="gate-input" type="password" id="gate-pw" placeholder="Enter demo password" onkeydown="if(event.key==='Enter')checkPW()"/>
+    <button class="gate-btn" onclick="checkPW()">Access Demo</button>
+    <div class="gate-err" id="gate-err"></div>
+    <div class="gate-hint">Contact your TurnifAI representative for access</div>
+  </div>
+</div>
+<div id="app">
+<div class="sb">
+  <div class="sb-logo">
+    <div class="lbox">T</div>
+    <div><div class="lname">TurnifAI</div><div class="lsub">FinOps Intelligence</div></div>
+  </div>
+  <div class="sb-section">
+    <div class="sb-slbl">Workspace</div>
+    <button class="sb-item on" onclick="nav('dash',this)">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg>
+      Dashboard
+    </button>
+    <button class="sb-item" onclick="nav('inbox',this)">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="3" width="14" height="10" rx="1.5"/><path d="M1 5l7 5 7-5"/></svg>
+      Inbox <span class="sb-badge" id="sb-inbox-badge">7</span>
+    </button>
+    <button class="sb-item" onclick="nav('queue',this)">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4h12M2 8h8M2 12h10"/></svg>
+      Ticket Queue <span class="sb-badge a" id="sb-queue-badge">8</span>
+    </button>
+  </div>
+  <div class="sb-section">
+    <div class="sb-slbl">Insights</div>
+    <button class="sb-item" onclick="nav('analytics',this)">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="1,12 5,7 9,9 15,3"/></svg>
+      Analytics
+    </button>
+    <button class="sb-item" onclick="nav('analytics',this)">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 4v4l3 2"/></svg>
+      SLA Reports
+    </button>
+  </div>
+  <div class="sb-section">
+    <div class="sb-slbl">Admin</div>
+    <button class="sb-item">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="5" r="3"/><path d="M2 14c0-3 2.7-5 6-5s6 2 6 5"/></svg>
+      Team &amp; Queues
+    </button>
+    <button class="sb-item">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1l1.5 4.5H14l-3.8 2.8 1.4 4.4L8 10 4.4 12.7l1.4-4.4L2 5.5h4.5z"/></svg>
+      AI Configuration
+    </button>
+  </div>
+  <div class="sb-footer">
+    <div class="sb-user">
+      <div class="ava">JM</div>
+      <div><div class="ava-name">James Mitchell</div><div class="ava-role">Finance Ops Lead</div></div>
+      <div class="live-dot-sb"></div>
+    </div>
+  </div>
+</div>
+<div class="main">
+  <div class="topbar">
+    <div>
+      <div style="font-size:13px;font-weight:600;color:var(--t1)" id="tb-title">Command Center</div>
+      <div style="font-size:10px;color:var(--t3)" id="tb-sub">Finance Operations &middot; Real-time overview</div>
+    </div>
+    <div class="tb-right">
+      <div class="live-pill"><div class="live-dot"></div>Live</div>
+      <div style="font-size:10px;color:var(--t3);font-family:var(--mono)" id="date-str">Mar 12, 2026</div>
+    </div>
+  </div>
+  <div class="content">
+    <div class="scr on" id="scr-dash">
+      <div class="ba-bar">
+        <span style="font-size:11px;color:var(--t2)">View mode:</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="ba-before" id="ba-bl">Without AI</span>
+          <div class="tog" id="ba-tog" onclick="toggleBA()"><div class="tok"></div></div>
+          <span class="ba-after" id="ba-al" style="color:var(--t3)">With AI</span>
+        </div>
+        <span style="font-size:10px;color:var(--t3);margin-left:auto;font-style:italic" id="ba-desc">Showing manual baseline &mdash; toggle right to see AI impact</span>
+      </div>
+      <div class="mgrid">
+        <div class="mc b"><div class="mlbl">Processed Today</div><div class="mval" id="m1">12</div><div class="msub" id="m1s">Manual triage only</div></div>
+        <div class="mc g"><div class="mlbl" id="m2l">Triage Accuracy</div><div class="mval" id="m2">71%</div><div class="msub" id="m2s">Human error rate ~29%</div></div>
+        <div class="mc a"><div class="mlbl">Avg Processing</div><div class="mval" id="m3">8 min</div><div class="msub" id="m3s">Per email, fully manual</div></div>
+        <div class="mc r"><div class="mlbl" id="m4l">Hours Lost/Month</div><div class="mval" id="m4">134h</div><div class="msub" id="m4s"><span class="dn">&#8595; Unrecoverable</span></div></div>
+      </div>
+      <div class="rgrid">
+        <div class="rc"><div class="rn" id="r1" style="color:var(--red)">$0</div><div class="rl" id="r1l">Cost savings (manual baseline)</div></div>
+        <div class="rc"><div class="rn" id="r2" style="color:var(--red)">~3 days</div><div class="rl" id="r2l">Avg ticket creation delay</div></div>
+        <div class="rc"><div class="rn" id="r3" style="color:var(--red)">61%</div><div class="rl" id="r3l">SLA compliance (manual)</div></div>
+      </div>
+      <div class="cgrid">
+        <div class="cc"><div class="ct">Request volume &mdash; last 7 days</div><div class="cs">Emails received vs processed</div>
+          <div class="cleg"><div class="cli"><div class="cld" style="background:#4f8ef7"></div>Received</div><div class="cli"><div class="cld" style="background:#22c97a"></div>Processed</div></div>
+          <div style="position:relative;width:100%;height:150px"><canvas id="c1"></canvas></div></div>
+        <div class="cc"><div class="ct">Request type breakdown</div><div class="cs">Distribution by finance category</div>
+          <div style="display:flex;gap:12px;align-items:center">
+            <div style="position:relative;width:100px;height:100px;flex-shrink:0"><canvas id="c2"></canvas></div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:5px" id="dleg"></div>
+          </div></div>
+      </div>
+      <div class="cgrid">
+        <div class="cc"><div class="ct">Queue health</div><div class="cs">Open tickets by queue</div><div style="position:relative;width:100%;height:130px"><canvas id="c3"></canvas></div></div>
+        <div class="cc"><div class="ct">AI confidence distribution</div><div class="cs">Classification confidence today</div><div style="position:relative;width:100%;height:130px"><canvas id="c4"></canvas></div></div>
+      </div>
+      <div class="tcard">
+        <div class="thead2"><div><div class="ct">Activity log</div><div style="font-size:10px;color:var(--t3);margin-top:1px">Full audit trail</div></div></div>
+        <table><thead><tr><th>Time</th><th>Action</th><th>Request Type</th><th>Queue</th><th>User</th><th>Status</th></tr></thead>
+        <tbody id="audit-tbody"></tbody></table>
+      </div>
+    </div>
+    <div class="scr" id="scr-inbox">
+      <div class="inbox-layout">
+        <div class="inbox-left">
+          <div class="inbox-bulk">
+            <button class="bulk-btn" id="bulk-btn" onclick="bulkClassify()">&#9889; Auto-Classify All</button>
+            <div class="bprog" id="bprog"><div class="bfill" id="bfill"></div></div>
+            <span class="bstat" id="bstat">Classify &amp; route all pending</span>
+          </div>
+          <div class="inbox-toolbar">
+            <input class="sbox" placeholder="Search..." oninput="filterEmails(this.value)"/>
+            <button class="fbtn" id="unread-filter" onclick="toggleUnread(this)">Unread</button>
+          </div>
+          <div class="inbox-list" id="elist"></div>
+        </div>
+        <div class="inbox-right" id="inbox-right">
+          <div class="empty-state">
+            <div style="font-size:28px;opacity:.2">&#9993;</div>
+            <div style="font-size:12px;color:var(--t2)">Select an email to review</div>
+            <div style="font-size:10px;text-align:center;max-width:180px;color:var(--t3)">The AI agent will classify, extract fields and draft a response automatically</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="scr" id="scr-queue">
+      <div class="qfltrs">
+        <button class="qf on" onclick="filterQ('all',this)">All</button>
+        <button class="qf" onclick="filterQ('open',this)">Open</button>
+        <button class="qf" onclick="filterQ('prog',this)">In Progress</button>
+        <button class="qf" onclick="filterQ('wait',this)">Waiting</button>
+        <button class="qf" onclick="filterQ('res',this)">Resolved</button>
+      </div>
+      <div class="tcard">
+        <div class="thead2">
+          <div><div class="ct">Active ticket queue</div><div style="font-size:10px;color:var(--t3);margin-top:1px">Click any row to view full ticket detail</div></div>
+          <div style="font-size:11px;color:var(--grn);font-weight:600" id="q-count">8 tickets</div>
+        </div>
+        <table><thead><tr><th>Ticket ID</th><th>Type</th><th>Priority</th><th>Queue</th><th>Assignee</th><th>SLA</th><th>Status</th></tr></thead>
+        <tbody id="qtbody"></tbody></table>
+      </div>
+    </div>
+    <div class="scr" id="scr-analytics">
+      <div class="sec-head">ROI &amp; Cost Savings</div>
+      <div class="ana-grid">
+        <div class="ana-card"><div class="ana-lbl">Cost Savings YTD</div><div class="ana-val" style="color:var(--grn)">$84,600</div><div class="ana-sub">8 min manual vs 14s AI &middot; $31/hr &middot; 1,240 tickets Q1 &middot; annualised</div></div>
+        <div class="ana-card"><div class="ana-lbl">Hours Recovered/Month</div><div class="ana-val" style="color:var(--grn)">142h</div><div class="ana-sub">1,034 emails/mo &times; 7.77 min saved = 134h triage + 8h downstream</div></div>
+        <div class="ana-card"><div class="ana-lbl">SLA Compliance Lift</div><div class="ana-val" style="color:var(--amb)">+38pp</div><div class="ana-sub">From 61% manual baseline to 99.1% with AI instant routing</div></div>
+      </div>
+      <div class="sec-head">Month-over-Month Volume</div>
+      <div class="cc" style="margin-bottom:12px">
+        <div class="ct">Request volume &mdash; Jan to Mar 2026</div><div class="cs">Emails received and auto-processed per month</div>
+        <div class="cleg"><div class="cli"><div class="cld" style="background:#4f8ef7"></div>Received</div><div class="cli"><div class="cld" style="background:#22c97a"></div>Processed</div></div>
+        <div style="position:relative;width:100%;height:150px"><canvas id="ca1"></canvas></div>
+      </div>
+      <div class="cgrid">
+        <div class="cc"><div class="ct">AI accuracy over time</div><div class="cs">Monthly classification accuracy %</div><div style="position:relative;width:100%;height:140px"><canvas id="ca2"></canvas></div></div>
+        <div class="cc"><div class="ct">Cost savings &mdash; monthly cumulative</div><div class="cs">Running total vs manual baseline</div><div style="position:relative;width:100%;height:140px"><canvas id="ca3"></canvas></div></div>
+      </div>
+      <div class="sec-head">Team &amp; Queue Performance</div>
+      <div class="cgrid">
+        <div class="cc">
+          <div class="ct">Tickets by queue &mdash; Q1 2026</div><div class="cs">Total volume per finance queue</div>
+          <div style="margin-top:8px">
+            <div class="abar-row"><div class="abar-lbl">AP_INVOICES</div><div class="abar-track"><div class="abar-fill" style="width:85%;background:var(--acc)"></div></div><div class="abar-val">312</div></div>
+            <div class="abar-row"><div class="abar-lbl">AR_BILLING</div><div class="abar-track"><div class="abar-fill" style="width:62%;background:var(--grn)"></div></div><div class="abar-val">228</div></div>
+            <div class="abar-row"><div class="abar-lbl">EXPENSES</div><div class="abar-track"><div class="abar-fill" style="width:55%;background:var(--amb)"></div></div><div class="abar-val">201</div></div>
+            <div class="abar-row"><div class="abar-lbl">GL_ACCOUNTING</div><div class="abar-track"><div class="abar-fill" style="width:40%;background:var(--pur)"></div></div><div class="abar-val">148</div></div>
+            <div class="abar-row"><div class="abar-lbl">VENDOR_MASTER</div><div class="abar-track"><div class="abar-fill" style="width:33%;background:var(--red)"></div></div><div class="abar-val">122</div></div>
+            <div class="abar-row"><div class="abar-lbl">CASH_APP</div><div class="abar-track"><div class="abar-fill" style="width:22%;background:var(--t3)"></div></div><div class="abar-val">82</div></div>
+          </div>
+        </div>
+        <div class="cc"><div class="ct">Avg resolution time by priority</div><div class="cs">Hours to resolve &mdash; AI vs manual</div><div style="position:relative;width:100%;height:160px"><canvas id="ca4"></canvas></div></div>
+      </div>
+      <div class="sec-head">How These Numbers Are Calculated</div>
+      <div class="cgrid">
+        <div class="cc" style="font-size:11px;line-height:1.8;color:var(--t2)">
+          <div style="font-weight:600;color:var(--t1);margin-bottom:6px">Cost Savings Formula</div>
+          Manual triage time: <span style="color:var(--amb)">8 min/email</span><br>
+          AI processing time: <span style="color:var(--grn)">14 sec/email</span><br>
+          Time saved per email: <span style="color:var(--t1)">7.77 min</span><br>
+          Analyst blended rate: <span style="color:var(--t1)">$31/hour</span><br>
+          Q1 volume: <span style="color:var(--t1)">1,240 emails</span>
+          <div class="formula-box">1,240 &times; 7.77min &divide; 60 &times; $31 = $4,967/mo<br>&times; 12 = $84,600 annualised</div>
+        </div>
+        <div class="cc" style="font-size:11px;line-height:1.8;color:var(--t2)">
+          <div style="font-weight:600;color:var(--t1);margin-bottom:6px">SLA Compliance Lift</div>
+          Without AI: emails sit in shared inbox. Avg routing delay: <span style="color:var(--red)">2.8 hours</span>. SLA breach before ticket even created.<br><br>
+          With AI: classified in <span style="color:var(--grn)">14 seconds</span>. Right person notified instantly.
+          <div class="formula-box">Manual: 61% SLA compliance<br>With AI: 99.1% (+38 percentage points)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+<div class="modal-bg" id="modal-bg" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title" id="modal-title">Ticket</div><button class="modal-close" onclick="closeModalD()">&#10005; Close</button></div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+<div class="toast" id="toast">
+  <span id="ticon" style="font-size:15px"></span>
+  <div><div style="font-weight:600;font-size:12px" id="ttitle"></div><div style="font-size:10px;color:var(--t3);margin-top:1px" id="tmsg"></div></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+var PASS='turnifai-2026';
+function checkPW(){
+  var v=document.getElementById('gate-pw').value,err=document.getElementById('gate-err');
+  if(v===PASS){
+    document.getElementById('gate').classList.add('hidden');
+    document.getElementById('app').classList.add('visible');
+    initApp();
+  } else {
+    err.textContent='Incorrect password. Please try again.';
+    document.getElementById('gate-pw').value='';
+    setTimeout(function(){err.textContent=''},3000);
+  }
+}
+var baOn=false,qFilter='all',selId=null,unreadOnly=false,bulkRunning=false;
+var topTitles={dash:['Command Center','Finance Operations \u00b7 Real-time overview'],inbox:['Finance Inbox','AI-powered triage \u00b7 Human approval required'],queue:['Ticket Queue','All requests \u00b7 Click any ticket for full detail'],analytics:['Analytics & ROI','Performance insights \u00b7 Cost savings breakdown']};
+var emails=[
+  {id:1,sn:"ABC Supplies",se:"accounts@abcsupplies.com",ti:"09:41",su:"Invoice INV-1045 still unpaid \u2014 urgent",pr:"We haven't received payment for invoice INV-1045 due March 3rd...",bo:"Hi Finance Team,\n\nWe still haven't received payment for invoice INV-1045 due March 3rd, 2026. Now 9 days overdue.\n\nInvoice #: INV-1045 / Amount: $4,560.00\nDue Date: March 3, 2026 / PO Ref: PO-7821\n\nBest regards,\nKaren Walsh, ABC Supplies Ltd.",tg:["urgent","ap"],cl:"Vendor Invoice Status Inquiry",cf:96,fi:{"Vendor Name":"ABC Supplies Ltd.","Invoice #":"INV-1045","Amount":"$4,560.00","Due Date":"March 3, 2026","PO Ref":"PO-7821","Urgency":"HIGH"},qu:"AP_INVOICES",as:"AP Processing Analyst",pi:"high",dr:"Dear Karen,\n\nThank you for reaching out regarding invoice INV-1045. We have escalated this to our AP team for immediate review and will provide a status update within 4 business hours.\n\nBest regards,\nFinance Operations Team",un:true,state:'pending'},
+  {id:2,sn:"Mark Lee (Internal)",se:"mark.lee@company.com",ti:"09:28",su:"Reimbursement request \u2014 expense report #ER-2241",pr:"I submitted my expense report last week but haven't seen reimbursement...",bo:"Hi Finance,\n\nI submitted expense report #ER-2241 on March 5th but haven't received reimbursement.\n\nEmployee: Mark Lee / ID: EMP-0394\nExpense Report: ER-2241 / Amount: $345.00\nCategory: Travel & Entertainment",tg:["ap"],cl:"Employee Expense Reimbursement",cf:98,fi:{"Employee":"Mark Lee","Employee ID":"EMP-0394","Expense Report":"ER-2241","Amount":"$345.00","Category":"Travel & Ent.","Submitted":"Mar 5, 2026"},qu:"EXPENSES",as:"AP Processing Analyst",pi:"medium",dr:"Hi Mark,\n\nExpense report ER-2241 has been located and will be processed for reimbursement of $345.00 within 2 business days.\n\nFinance Ops Team",un:true,state:'pending'},
+  {id:3,sn:"Global Tech Parts",se:"payments@globaltechparts.com",ti:"09:15",su:"Important: Bank detail update request",pr:"Please update our banking details for future payments...",bo:"Dear Finance Department,\n\nPlease update our banking details immediately.\n\nBank: First National Bank\nAccount: Global Tech Parts Inc.\nRouting: 021000021 / Effective: March 15, 2026\n\nMichael Torres, Finance Director",tg:["urgent","vendor"],cl:"Vendor Master Data Update",cf:91,fi:{"Vendor":"Global Tech Parts","Update Type":"Bank Details","Effective":"Mar 15, 2026","Urgency":"HIGH","Verification":"Required"},qu:"VENDOR_MASTER",as:"Vendor Master Analyst",pi:"high",dr:"Dear Michael,\n\nFor security purposes, additional verification is required before processing changes to payment information. Our team will contact you within 24 hours via our secure channel.\n\nFinance Operations Team",un:true,state:'pending'},
+  {id:4,sn:"Acme Corporation",se:"billing@acmecorp.com",ti:"08:55",su:"Billing discrepancy \u2014 Invoice #9934",pr:"Customer claims incorrect invoice amount on most recent bill...",bo:"Hello,\n\nWe received invoice #9934 for $12,450 but our PO-4421 was for $11,200. There is a $1,250 discrepancy.\n\nCust ID: CUST-1182 / Invoiced: $12,450 / Expected: $11,200\n\nJennifer Hayes, Controller",tg:["ar"],cl:"Customer Billing Inquiry",cf:94,fi:{"Customer":"Acme Corp","Cust ID":"CUST-1182","Invoice #":"9934","Invoiced":"$12,450.00","Expected":"$11,200.00","Difference":"$1,250.00"},qu:"AR_BILLING",as:"AR Billing Specialist",pi:"medium",dr:"Dear Jennifer,\n\nThank you for flagging this. We are reviewing invoice #9934 against PO-4421 and will respond with findings within 2 business days.\n\nFinance Operations Team",un:false,state:'pending'},
+  {id:5,sn:"GL Team (Internal)",se:"gl-team@company.com",ti:"08:30",su:"GL reclassification needed before month-end close",pr:"Please adjust journal entry before close deadline today...",bo:"Hi Finance Ops,\n\nUrgent GL reclassification needed before March month-end close at 5 PM.\n\nFrom: 6100 - General Expenses\nTo: 7200 - Marketing Expenses\nAmount: $8,750.00 / JE Ref: JE-20260312-044\n\nRachel Park",tg:["urgent","gl"],cl:"GL Accounting Adjustment",cf:99,fi:{"From Acct":"6100 - General Exp","To Acct":"7200 - Marketing","Amount":"$8,750.00","JE Ref":"JE-20260312-044","Deadline":"EOD Today","Urgency":"HIGH"},qu:"GL_ACCOUNTING",as:"GL Accountant",pi:"high",dr:"Hi Rachel,\n\nConfirmed \u2014 JE-20260312-044 picked up. We will process the $8,750.00 move from 6100 to 7200 before the 5 PM close.\n\nFinance Operations Team",un:true,state:'pending'},
+  {id:6,sn:"Delta Logistics",se:"invoices@deltalogistics.com",ti:"08:10",su:"Possible duplicate invoice \u2014 INV-5567",pr:"Invoice 5567 may have been submitted twice. Please advise...",bo:"Hi,\n\nInvoice INV-5567 for $2,100 may have been submitted twice \u2014 Feb 28 and March 3.\n\nVendor: Delta Logistics / Amount: $2,100.00",tg:["ap"],cl:"Invoice Processing Request",cf:93,fi:{"Vendor":"Delta Logistics","Invoice #":"INV-5567","Amount":"$2,100.00","Sub 1":"Feb 28, 2026","Sub 2":"Mar 3, 2026","Issue":"Possible duplicate"},qu:"AP_INVOICES",as:"AP Processing Analyst",pi:"low",dr:"Dear Delta Logistics,\n\nThank you for alerting us. We will review both entries and ensure only one payment of $2,100.00 is processed.\n\nFinance Operations Team",un:false,state:'pending'},
+  {id:7,sn:"Horizon Capital",se:"ar@horizoncapital.com",ti:"07:50",su:"Payment applied to wrong account \u2014 ref CH-4492",pr:"Our payment of $15,000 was applied to the wrong invoice...",bo:"Hello,\n\nA payment of $15,000 (ref CH-4492, March 8) was applied to invoice #8801 but should be on #9102.\n\nCustomer: Horizon Capital Partners / Payment Ref: CH-4492 / $15,000.00\n\nTom Whitfield",tg:["ar","urgent"],cl:"Cash Application Issue",cf:97,fi:{"Customer":"Horizon Capital","Payment Ref":"CH-4492","Amount":"$15,000.00","Wrong Invoice":"#8801","Correct Invoice":"#9102","Date":"Mar 8, 2026"},qu:"CASH_APP",as:"Cash App Specialist",pi:"high",dr:"Dear Tom,\n\nWe have identified the error. Cash Application team is correcting the allocation from #8801 to #9102. Resolution within 4 hours.\n\nFinance Operations Team",un:true,state:'pending'}
+];
+var tickets=[
+  {id:"FIN-2026-03-0041",ty:"Vendor Invoice Status",pi:"high",qu:"AP_INVOICES",as:"AP Processing Analyst",ini:"AP",co:"#4f8ef7",sl:85,st:"1h 12m",ss:"open",fresh:false,notes:"",tl:[{t:"09:38",a:"Ticket created by AI agent",c:"#22c97a"},{t:"09:39",a:"Assigned to AP Processing Analyst",c:"#4f8ef7"}]},
+  {id:"FIN-2026-03-0042",ty:"Employee Expense Reimb.",pi:"medium",qu:"EXPENSES",as:"AP Processing Analyst",ini:"AP",co:"#4f8ef7",sl:55,st:"3h 40m",ss:"prog",fresh:false,notes:"",tl:[{t:"09:31",a:"Ticket created",c:"#22c97a"},{t:"09:35",a:"Status updated to In Progress",c:"#f5c842"}]},
+  {id:"FIN-2026-03-0043",ty:"Vendor Master Update",pi:"high",qu:"VENDOR_MASTER",as:"Vendor Master Analyst",ini:"VM",co:"#22c97a",sl:30,st:"6h 00m",ss:"wait",fresh:false,notes:"Awaiting vendor verification callback",tl:[{t:"09:15",a:"Ticket created",c:"#22c97a"},{t:"09:20",a:"More info requested",c:"#f5c842"},{t:"09:21",a:"Status: Waiting on Requester",c:"#888"}]},
+  {id:"FIN-2026-03-0044",ty:"Customer Billing Inquiry",pi:"medium",qu:"AR_BILLING",as:"AR Billing Specialist",ini:"AR",co:"#f5a623",sl:70,st:"2h 15m",ss:"prog",fresh:false,notes:"",tl:[{t:"08:55",a:"Ticket created",c:"#22c97a"},{t:"09:00",a:"Assigned to AR Billing Specialist",c:"#4f8ef7"}]},
+  {id:"FIN-2026-03-0045",ty:"GL Accounting Adjustment",pi:"high",qu:"GL_ACCOUNTING",as:"GL Accountant",ini:"GL",co:"#a78bfa",sl:95,st:"0h 45m",ss:"open",fresh:false,notes:"Month-end dependency \u2014 critical",tl:[{t:"08:30",a:"Ticket created \u2014 HIGH priority flagged",c:"#f05252"},{t:"08:31",a:"Escalated to GL Accountant",c:"#4f8ef7"}]},
+  {id:"FIN-2026-03-0038",ty:"AR Adjustment Request",pi:"low",qu:"AR_ADJUSTMENTS",as:"AR Specialist",ini:"AR",co:"#f5a623",sl:40,st:"5h 20m",ss:"res",fresh:false,notes:"Credit note issued",tl:[{t:"08:00",a:"Ticket created",c:"#22c97a"},{t:"11:30",a:"Resolved \u2014 credit note issued",c:"#22c97a"}]},
+  {id:"FIN-2026-03-0039",ty:"Invoice Processing",pi:"low",qu:"AP_INVOICES",as:"AP Processing Analyst",ini:"AP",co:"#4f8ef7",sl:60,st:"3h 10m",ss:"res",fresh:false,notes:"",tl:[{t:"07:45",a:"Ticket created",c:"#22c97a"},{t:"10:15",a:"Resolved",c:"#22c97a"}]},
+  {id:"FIN-2026-03-0040",ty:"Cash Application Issue",pi:"high",qu:"CASH_APP",as:"Cash App Specialist",ini:"CA",co:"#f05252",sl:88,st:"1h 00m",ss:"open",fresh:false,notes:"",tl:[{t:"07:50",a:"Ticket created \u2014 misapplied payment",c:"#22c97a"},{t:"07:52",a:"Assigned to Cash App Specialist",c:"#4f8ef7"}]}
+];
+var auditLog=[
+  {time:"09:38",action:"Approved",type:"Vendor Invoice Status",queue:"AP_INVOICES",user:"James M.",status:"open",label:"Open"},
+  {time:"09:31",action:"Approved",type:"Employee Expense",queue:"EXPENSES",user:"Sarah K.",status:"prog",label:"In Progress"},
+  {time:"09:22",action:"Flagged",type:"Vendor Master Update",queue:"VENDOR_MASTER",user:"AI Agent",status:"wait",label:"Waiting"},
+  {time:"09:14",action:"Approved",type:"GL Accounting Adj.",queue:"GL_ACCOUNTING",user:"James M.",status:"open",label:"Open"},
+  {time:"08:59",action:"Rejected",type:"Duplicate Invoice",queue:"AP_INVOICES",user:"James M.",status:"res",label:"Closed"}
+];
+function nowStr(){var d=new Date(),h=d.getHours(),m=d.getMinutes();return(h<10?'0'+h:h)+':'+(m<10?'0'+m:m)}
+function newTid(){return'FIN-2026-03-00'+(46+tickets.filter(function(t){return t.fresh}).length)}
+function nav(nm,el){
+  document.querySelectorAll('.scr').forEach(function(s){s.classList.remove('on')});
+  document.querySelectorAll('.sb-item').forEach(function(b){b.classList.remove('on')});
+  document.getElementById('scr-'+nm).classList.add('on');
+  if(el)el.classList.add('on');
+  var ti=topTitles[nm];
+  if(ti){document.getElementById('tb-title').textContent=ti[0];document.getElementById('tb-sub').textContent=ti[1]}
+  if(nm==='inbox'){renderInbox();updateBadges()}
+  if(nm==='queue'){renderQueue();updateBadges()}
+  if(nm==='dash')renderAudit();
+}
+function updateBadges(){
+  var u=emails.filter(function(e){return e.un}).length;
+  var ib=document.getElementById('sb-inbox-badge');
+  ib.textContent=u;ib.style.display=u?'':'none';
+  document.getElementById('sb-queue-badge').textContent=tickets.filter(function(t){return t.ss!=='res'}).length;
+  var qc=document.getElementById('q-count');if(qc)qc.textContent=tickets.length+' tickets';
+}
+function renderAudit(){
+  var tb=document.getElementById('audit-tbody');if(!tb)return;
+  tb.innerHTML=auditLog.slice().reverse().map(function(a){
+    return'<tr><td style="font-family:var(--mono);font-size:10px;color:var(--t3)">'+a.time+'</td><td style="color:var(--t1)">'+a.action+'</td><td>'+a.type+'</td><td style="font-family:var(--mono);font-size:10px">'+a.queue+'</td><td>'+a.user+'</td><td><span class="pl '+a.status+'">'+a.label+'</span></td></tr>';
+  }).join('');
+}
+function toggleBA(){
+  baOn=!baOn;
+  document.getElementById('ba-tog').classList.toggle('on',baOn);
+  document.getElementById('ba-bl').style.color=baOn?'var(--t3)':'var(--red)';
+  document.getElementById('ba-al').style.color=baOn?'var(--grn)':'var(--t3)';
+  document.getElementById('ba-desc').textContent=baOn?'Showing AI-powered results \u2014 real impact vs manual baseline':'Showing manual baseline \u2014 toggle right to see AI impact';
+  if(baOn){
+    sM('m1','47','<span class="up">&#8593; 4&times; throughput vs manual</span>');sM('m2','98.2%','<span class="up">&#8593; 27pp vs manual</span>');
+    sM('m3','14s','vs <span class="dn">8 min</span> manual \u2014 34&times; faster');sM('m4','142h','<span class="up">&#8593; 134h recovered</span>');
+    document.getElementById('m2l').textContent='AI Accuracy';document.getElementById('m4l').textContent='Hours Saved/Month';
+    sR('r1','$84,600','var(--grn)','Cost savings YTD');sR('r2','14 sec','var(--grn)','Avg ticket creation time');sR('r3','99.1%','var(--grn)','SLA compliance (with AI)');
+  } else {
+    sM('m1','12','Manual triage only');sM('m2','71%','Human error rate ~29%');sM('m3','8 min','Per email, fully manual');sM('m4','134h','<span class="dn">&#8595; Unrecoverable</span>');
+    document.getElementById('m2l').textContent='Triage Accuracy';document.getElementById('m4l').textContent='Hours Lost/Month';
+    sR('r1','$0','var(--red)','Cost savings (manual baseline)');sR('r2','~3 days','var(--red)','Avg ticket creation delay');sR('r3','61%','var(--red)','SLA compliance (manual)');
+  }
+}
+function sM(id,val,sub){
+  var el=document.getElementById(id);el.textContent=val;el.style.color=baOn?'var(--grn)':'var(--red)';
+  setTimeout(function(){el.style.color='var(--t1)'},600);
+  var s=document.getElementById(id+'s');if(s&&sub)s.innerHTML=sub;
+}
+function sR(id,val,col,lbl){
+  document.getElementById(id).textContent=val;document.getElementById(id).style.color=col;
+  var ll=document.getElementById(id+'l');if(ll)ll.textContent=lbl;
+}
+function toggleUnread(btn){unreadOnly=!unreadOnly;btn.classList.toggle('active',unreadOnly);renderEmailCards(getFiltered(''));}
+function filterEmails(v){renderEmailCards(getFiltered(v))}
+function getFiltered(v){
+  var list=v?emails.filter(function(e){return e.su.toLowerCase().includes(v.toLowerCase())||e.sn.toLowerCase().includes(v.toLowerCase())}):emails;
+  return unreadOnly?list.filter(function(e){return e.un}):list;
+}
+function renderInbox(){renderEmailCards(emails)}
+function renderEmailCards(list){
+  var el=document.getElementById('elist');if(!el)return;
+  el.innerHTML=list.map(function(e){
+    var bc=e.state==='approved'?' style="border-left:2px solid var(--grn)"':e.state==='rejected'?' style="border-left:2px solid var(--red)"':e.state==='waiting'||e.state==='classified'?' style="border-left:2px solid var(--amb)"':'';
+    return'<div class="ec'+(e.un?' unr':'')+(selId===e.id?' sel':'')+'"'+bc+' onclick="selEmail('+e.id+')">'
+      +(e.un?'<div class="udot"></div>':'')
+      +(e.state!=='pending'?'<div class="estate '+e.state+'">'+e.state+'</div>':'')
+      +'<div class="etop"><div class="esndr">'+e.sn+'</div><div class="etime">'+e.ti+'</div></div>'
+      +'<div class="esubj">'+e.su+'</div><div class="eprev">'+e.pr+'</div>'
+      +'<div class="etags">'+e.tg.map(function(t){return'<span class="tg '+t+'">'+t.toUpperCase()+'</span>'}).join('')+'</div>'
+      +'</div>';
+  }).join('');
+}
+function bulkClassify(){
+  if(bulkRunning)return;
+  var pending=emails.filter(function(e){return e.state==='pending'});
+  if(!pending.length){toast('\u2713','All emails already classified','No pending emails remain');return}
+  bulkRunning=true;
+  var btn=document.getElementById('bulk-btn'),prog=document.getElementById('bprog'),fill=document.getElementById('bfill'),stat=document.getElementById('bstat');
+  btn.disabled=true;prog.classList.add('on');
+  var i=0;
+  function step(){
+    if(i>=pending.length){
+      fill.style.width='100%';
+      stat.innerHTML='<span style="color:var(--grn)">\u2713 '+pending.length+' emails classified \u2014 awaiting your approval</span>';
+      btn.innerHTML='\u2713 All Classified';bulkRunning=false;
+      updateBadges();renderEmailCards(emails);
+      toast('\u26a1','Auto-classify complete',pending.length+' emails classified \u00b7 Review each to approve');
+      return;
+    }
+    fill.style.width=Math.round(((i+1)/pending.length)*100)+'%';
+    stat.textContent='Classifying: '+pending[i].sn+' ('+(i+1)+'/'+pending.length+')';
+    pending[i].state='classified';pending[i].un=false;i++;
+    setTimeout(step,550);
+  }
+  step();
+}
+function selEmail(id){
+  selId=id;var e=emails.find(function(x){return x.id===id});
+  e.un=false;renderEmailCards(emails);updateBadges();
+  var ir=document.getElementById('inbox-right');ir.innerHTML='';
+  var pad=document.createElement('div');pad.className='detail-pad';
+  pad.innerHTML='<div class="dsubj">'+e.su+'</div><div class="dmeta">From: '+e.se+' &middot; '+e.ti+'</div>'
+    +'<div class="slbl">Original Email</div><div class="ebody">'+e.bo+'</div>'
+    +'<div class="aibox" id="aib"><div class="aih"><div class="spn"></div><div class="ailbl">AI Agent Processing...</div></div>'
+    +'<div class="aistep" style="color:var(--t3)">Analyzing content and extracting key fields...</div></div>';
+  ir.appendChild(pad);
+  setTimeout(function(){
+    var b=document.getElementById('aib');if(!b)return;
+    var cc=e.cf>90?'#22c97a':e.cf>75?'#f5c842':'#f05252';
+    b.innerHTML='<div class="aih"><div class="sdone">\u2713</div><div class="ailbl">AI Analysis Complete</div></div>'
+      +'<div class="aistep"><div class="sdone">\u2713</div>&nbsp;Classified as <strong style="color:var(--t1);margin-left:3px">'+e.cl+'</strong></div>'
+      +'<div class="aistep"><div class="sdone">\u2713</div>&nbsp;'+Object.keys(e.fi).length+' fields extracted &middot; routing determined &middot; draft generated</div>'
+      +'<div style="margin-top:8px"><div style="display:flex;justify-content:space-between;font-size:10px;color:var(--t3);margin-bottom:3px"><span>Classification confidence</span><span style="color:'+cc+';font-weight:700">'+e.cf+'%</span></div>'
+      +'<div class="cbar"><div class="cfill" style="width:'+e.cf+'%;background:'+cc+'"></div></div></div>';
+    b.insertAdjacentHTML('afterend',
+      '<div class="dvdr"></div><div class="slbl">Extracted Fields</div>'
+      +'<div class="xgrid">'+Object.entries(e.fi).map(function(kv){return'<div class="fb"><div class="flbl">'+kv[0]+'</div><div class="fval">'+kv[1]+'</div></div>'}).join('')+'</div>'
+      +'<div class="slbl">Routing</div>'
+      +'<div class="rbdg">&rarr; '+e.qu+' &middot; '+e.as+' &middot; <span style="color:'+(e.pi==='high'?'var(--red)':e.pi==='medium'?'var(--amb)':'var(--grn)')+'">'+e.pi.toUpperCase()+'</span>&nbsp;priority</div>'
+      +'<div class="slbl">Drafted Response <span style="color:var(--t3);font-weight:400;text-transform:none;letter-spacing:0">(editable)</span></div>'
+      +'<div class="draft-wrap"><div class="draft-top"><span style="font-size:10px;color:var(--t2)">AI Draft &middot; Edit before sending</span><span class="edit-bdg">&#9998; Editable</span></div>'
+      +'<textarea class="dta">'+e.dr+'</textarea></div>'
+      +'<div class="mi-panel" id="mi-panel"><div class="mi-title">&#8635; Request More Information</div>'
+      +'<div style="font-size:10px;color:var(--t3);margin-bottom:4px">Describe what additional info is needed:</div>'
+      +'<textarea class="mi-ta" placeholder="e.g. Please provide the original PO number..."></textarea>'
+      +'<div class="mi-acts"><button class="btn bsend" onclick="sendMI('+e.id+')">Send &amp; Create Waiting Ticket</button><button class="btn bcancel" onclick="closeMI()">Cancel</button></div></div>'
+      +'<div class="slbl">Human Approval Required</div>'
+      +'<div class="arow"><button class="btn bapp" onclick="appE('+e.id+')">\u2713 Approve &amp; Create Ticket</button>'
+      +'<button class="btn binf" onclick="openMI()">\u21BB Request More Info</button>'
+      +'<button class="btn brej" onclick="rejE('+e.id+')">\u2715 Reject</button></div>'
+    );
+  },e.state==='classified'?400:1800);
+}
+function openMI(){var p=document.getElementById('mi-panel');if(p){p.classList.add('on');p.scrollIntoView({behavior:'smooth',block:'nearest'})}}
+function closeMI(){var p=document.getElementById('mi-panel');if(p)p.classList.remove('on')}
+function sendMI(id){
+  var e=emails.find(function(x){return x.id===id}),tid=newTid();
+  tickets.push({id:tid,ty:e.cl,pi:e.pi,qu:e.qu,as:e.as,ini:e.as.substring(0,2).toUpperCase(),co:'#f5c842',sl:50,st:'8h 00m',ss:'wait',fresh:true,notes:'Awaiting additional info',tl:[{t:nowStr(),a:'Ticket created \u2014 more info requested',c:'#f5c842'},{t:nowStr(),a:'Status: Waiting on Requester',c:'#888'}]});
+  e.state='waiting';e.un=false;addAudit(nowStr(),'More Info Requested',e.cl,e.qu,'James M.','wait','Waiting');
+  updateBadges();renderEmailCards(emails);resetRight();toast('\u21BB','More info requested \u00b7 '+tid,'Waiting ticket \u2192 '+e.qu);
+}
+function appE(id){
+  var e=emails.find(function(x){return x.id===id}),tid=newTid(),pm={high:85,medium:55,low:35};
+  tickets.push({id:tid,ty:e.cl,pi:e.pi,qu:e.qu,as:e.as,ini:e.as.substring(0,2).toUpperCase(),co:e.pi==='high'?'#f05252':e.pi==='medium'?'#f5c842':'#22c97a',sl:pm[e.pi]||60,st:e.pi==='high'?'2h 00m':e.pi==='medium'?'4h 00m':'8h 00m',ss:'open',fresh:true,notes:'',tl:[{t:nowStr(),a:'Ticket created \u2014 approved by James M.',c:'#22c97a'},{t:nowStr(),a:'Assigned to '+e.as,c:'#4f8ef7'}]});
+  e.state='approved';e.un=false;addAudit(nowStr(),'Approved',e.cl,e.qu,'James M.','open','Open');
+  updateBadges();renderEmailCards(emails);resetRight();toast('\u2713','Ticket '+tid+' created','Approved \u2192 '+e.qu+' \u00b7 '+e.pi.toUpperCase()+' priority');
+}
+function rejE(id){
+  var e=emails.find(function(x){return x.id===id});
+  e.state='rejected';e.un=false;addAudit(nowStr(),'Rejected',e.cl,e.qu,'James M.','res','Closed');
+  updateBadges();renderEmailCards(emails);resetRight();toast('\u2715','Request rejected','Audit log updated \u00b7 '+e.sn);
+}
+function resetRight(){selId=null;var ir=document.getElementById('inbox-right');if(ir)ir.innerHTML='<div class="empty-state"><div style="font-size:28px;opacity:.2">&#9993;</div><div style="font-size:12px;color:var(--t2)">Select an email to review</div></div>';}
+function addAudit(t,a,ty,q,u,s,l){auditLog.push({time:t,action:a,type:ty,queue:q,user:u,status:s,label:l});renderAudit();}
+function renderQueue(){
+  var list=qFilter==='all'?tickets:tickets.filter(function(t){return t.ss===qFilter});
+  var sl={open:'Open',prog:'In Progress',wait:'Waiting',res:'Resolved'};
+  document.getElementById('qtbody').innerHTML=list.map(function(t){
+    var sc=t.sl>80?'#f05252':t.sl>60?'#f5c842':'#22c97a';
+    return'<tr style="cursor:pointer'+(t.fresh?';background:rgba(34,201,122,0.03)':'')+'" onclick="openTicket(\''+t.id+'\')">'
+      +'<td><span class="tid">'+t.id+'</span>'+(t.fresh?'&nbsp;<span style="font-size:8px;background:rgba(34,201,122,0.15);color:#22c97a;padding:1px 5px;border-radius:3px;font-weight:700">NEW</span>':'')+'</td>'
+      +'<td style="color:var(--t1)">'+t.ty+'</td>'
+      +'<td><span class="pl '+t.pi+'">'+t.pi.charAt(0).toUpperCase()+t.pi.slice(1)+'</span></td>'
+      +'<td style="font-family:var(--mono);font-size:10px;color:var(--t3)">'+t.qu+'</td>'
+      +'<td><div class="achip"><div class="mava" style="background:'+t.co+'">'+t.ini+'</div><span>'+t.as+'</span></div></td>'
+      +'<td><span style="font-size:10px;color:'+sc+'">'+t.st+'</span><div class="slab"><div class="sfill" style="width:'+t.sl+'%;background:'+sc+'"></div></div></td>'
+      +'<td><span class="pl '+t.ss+'">'+sl[t.ss]+'</span></td></tr>';
+  }).join('');
+  document.getElementById('q-count').textContent=list.length+' tickets';
+}
+function filterQ(f,el){qFilter=f;document.querySelectorAll('.qf').forEach(function(b){b.classList.remove('on')});el.classList.add('on');renderQueue();}
+function openTicket(id){
+  var t=tickets.find(function(x){return x.id===id});if(!t)return;
+  var sc=t.sl>80?'var(--red)':t.sl>60?'var(--amb)':'var(--grn)';
+  var sl={open:'Open',prog:'In Progress',wait:'Waiting',res:'Resolved'};
+  document.getElementById('modal-title').textContent=t.id;
+  document.getElementById('modal-body').innerHTML=
+    '<div class="tinfo-grid">'
+    +'<div class="tinfo-box"><div class="tinfo-lbl">Request Type</div><div class="tinfo-val">'+t.ty+'</div></div>'
+    +'<div class="tinfo-box"><div class="tinfo-lbl">Priority</div><div class="tinfo-val"><span class="pl '+t.pi+'">'+t.pi.charAt(0).toUpperCase()+t.pi.slice(1)+'</span></div></div>'
+    +'<div class="tinfo-box"><div class="tinfo-lbl">Queue</div><div class="tinfo-val" style="font-family:var(--mono);font-size:11px">'+t.qu+'</div></div>'
+    +'<div class="tinfo-box"><div class="tinfo-lbl">Assignee</div><div class="tinfo-val">'+t.as+'</div></div>'
+    +'<div class="tinfo-box"><div class="tinfo-lbl">SLA Remaining</div><div class="tinfo-val" style="color:'+sc+'">'+t.st+'</div></div>'
+    +'<div class="tinfo-box"><div class="tinfo-lbl">Status</div><div class="tinfo-val"><span class="pl '+t.ss+'">'+sl[t.ss]+'</span></div></div>'
+    +'</div>'
+    +'<div class="slbl" style="margin-bottom:6px">Update Status</div>'
+    +'<select class="status-sel" onchange="updateStatus(\''+t.id+'\',this.value)">'
+    +'<option value="open"'+(t.ss==='open'?' selected':'')+'>Open</option>'
+    +'<option value="prog"'+(t.ss==='prog'?' selected':'')+'>In Progress</option>'
+    +'<option value="wait"'+(t.ss==='wait'?' selected':'')+'>Waiting on Requester</option>'
+    +'<option value="res"'+(t.ss==='res'?' selected':'')+'>Resolved</option>'
+    +'</select>'
+    +'<div class="slbl" style="margin-top:12px;margin-bottom:4px">Internal Notes</div>'
+    +'<textarea class="notes-ta" onchange="saveNotes(\''+t.id+'\',this.value)" placeholder="Add internal notes...">'+t.notes+'</textarea>'
+    +'<div class="slbl" style="margin-top:14px;margin-bottom:8px">Activity Timeline</div>'
+    +t.tl.map(function(x){return'<div class="tl-item"><div class="tl-dot" style="background:'+x.c+'"></div><div class="tl-time">'+x.t+'</div><div class="tl-text">'+x.a+'</div></div>'}).join('');
+  document.getElementById('modal-bg').classList.add('on');
+}
+function updateStatus(id,val){
+  var t=tickets.find(function(x){return x.id===id});if(!t)return;
+  var labels={open:'Open',prog:'In Progress',wait:'Waiting',res:'Resolved'},old=t.ss;
+  t.ss=val;t.tl.push({t:nowStr(),a:'Status: '+labels[old]+' \u2192 '+labels[val],c:'#f5c842'});
+  renderQueue();updateBadges();toast('\u2713','Status updated \u00b7 '+id,labels[old]+' \u2192 '+labels[val]);
+}
+function saveNotes(id,val){var t=tickets.find(function(x){return x.id===id});if(t)t.notes=val}
+function closeModal(e){if(e.target===document.getElementById('modal-bg'))closeModalD()}
+function closeModalD(){document.getElementById('modal-bg').classList.remove('on')}
+function toast(ic,ti,ms){
+  var t=document.getElementById('toast');
+  document.getElementById('ticon').textContent=ic;document.getElementById('ttitle').textContent=ti;document.getElementById('tmsg').textContent=ms;
+  t.classList.add('on');setTimeout(function(){t.classList.remove('on')},4000);
+}
+function initApp(){
+  renderAudit();updateBadges();
+  var d=new Date(),months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  document.getElementById('date-str').textContent=months[d.getMonth()]+' '+d.getDate()+', '+d.getFullYear();
+  Chart.defaults.color='#3a3a3a';Chart.defaults.borderColor='rgba(255,255,255,0.04)';
+  new Chart(document.getElementById('c1'),{type:'bar',data:{labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],datasets:[{data:[52,48,61,55,47,12,8],backgroundColor:'rgba(79,142,247,0.4)',borderColor:'#4f8ef7',borderWidth:1,borderRadius:3},{data:[50,47,59,53,47,11,8],backgroundColor:'rgba(34,201,122,0.3)',borderColor:'#22c97a',borderWidth:1,borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(255,255,255,0.025)'},ticks:{font:{size:10}}},y:{grid:{color:'rgba(255,255,255,0.025)'},ticks:{font:{size:10}}}}}});
+  var dd=[{l:'Vendor Invoice',v:28,c:'#4f8ef7'},{l:'Expense Reimb.',v:18,c:'#22c97a'},{l:'AR/Billing',v:17,c:'#f5c842'},{l:'GL Accounting',v:14,c:'#a78bfa'},{l:'Vendor Master',v:12,c:'#f05252'},{l:'Other',v:11,c:'#3a3a3a'}];
+  new Chart(document.getElementById('c2'),{type:'doughnut',data:{labels:dd.map(function(d){return d.l}),datasets:[{data:dd.map(function(d){return d.v}),backgroundColor:dd.map(function(d){return d.c}),borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'70%',plugins:{legend:{display:false}}}});
+  document.getElementById('dleg').innerHTML=dd.map(function(d){return'<div style="display:flex;align-items:center;gap:5px;font-size:10px;color:#777"><div style="width:7px;height:7px;border-radius:2px;background:'+d.c+';flex-shrink:0"></div><span style="flex:1">'+d.l+'</span><span style="color:#efefef;font-weight:600">'+d.v+'%</span></div>'}).join('');
+  new Chart(document.getElementById('c3'),{type:'bar',data:{labels:['AP_INV','EXPENSES','VENDOR','AR_BILL','CASH','GL_ACC'],datasets:[{data:[8,4,5,6,2,3],backgroundColor:'rgba(79,142,247,0.4)',borderColor:'#4f8ef7',borderWidth:1,borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(255,255,255,0.025)'},ticks:{font:{size:10}}},y:{grid:{display:false},ticks:{font:{size:10}}}}}});
+  new Chart(document.getElementById('c4'),{type:'bar',data:{labels:['<70%','70-79%','80-89%','90-94%','95-100%'],datasets:[{data:[1,3,8,14,21],backgroundColor:['#f05252','#f5c842','#f5c842','#22c97a','#22c97a'],borderWidth:0,borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(255,255,255,0.025)'},ticks:{font:{size:10}}},y:{grid:{color:'rgba(255,255,255,0.025)'},ticks:{font:{size:10}}}}}});
+  new Chart(document.getElementById('ca1'),{type:'bar',data:{labels:['Jan 2026','Feb 2026','Mar 2026'],datasets:[{data:[890,1020,1240],backgroundColor:'rgba(79,142,247,0.4)',borderColor:'#4f8ef7',borderWidth:1,borderRadius:4},{data:[870,1005,1240],backgroundColor:'rgba(34,201,122,0.3)',borderColor:'#22c97a',borderWidth:1,borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(255,255,255,0.025)'},ticks:{font:{size:11}}},y:{grid:{color:'rgba(255,255,255,0.025)'},ticks:{font:{size:10}}}}}});
+  new Chart(document.getElementById('ca2'),{type:'line',data:{labels:['Jan','Feb','Mar'],datasets:[{data:[96.1,97.4,98.2],borderColor:'#22c97a',backgroundColor:'rgba(34,201,122,0.08)',borderWidth:2,pointRadius:4,pointBackgroundColor:'#22c97a',fill:true,tension:.4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(255,255,255,0.025)'},ticks:{font:{size:10}}},y:{min:94,max:100,grid:{color:'rgba(255,255,255,0.025)'},ticks:{font:{size:10},callback:function(v){return v+'%'}}}}}});
+  new Chart(document.getElementById('ca3'),{type:'line',data:{labels:['Jan','Feb','Mar'],datasets:[{data:[21400,52800,84600],borderColor:'#f5c842',backgroundColor:'rgba(245,200,66,0.08)',borderWidth:2,pointRadius:4,pointBackgroundColor:'#f5c842',fill:true,tension:.4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(255,255,255,0.025)'},ticks:{font:{size:10}}},y:{grid:{color:'rgba(255,255,255,0.025)'},ticks:{font:{size:10},callback:function(v){return'$'+(v/1000).toFixed(0)+'k'}}}}}});
+  new Chart(document.getElementById('ca4'),{type:'bar',data:{labels:['High','Medium','Low'],datasets:[{label:'With AI',data:[2.1,4.3,8.2],backgroundColor:'rgba(34,201,122,0.45)',borderColor:'#22c97a',borderWidth:1,borderRadius:3},{label:'Manual',data:[18.5,32,48],backgroundColor:'rgba(240,82,82,0.35)',borderColor:'#f05252',borderWidth:1,borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(255,255,255,0.025)'},ticks:{font:{size:10}}},y:{grid:{color:'rgba(255,255,255,0.025)'},ticks:{font:{size:10},callback:function(v){return v+'h'}}}}}});
+}
+</script>
+</body>
+</html>
